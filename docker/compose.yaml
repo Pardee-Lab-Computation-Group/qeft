@@ -1,0 +1,56 @@
+name: qeft
+x-common: &common
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+    # The Dockerfile's default (last) stage is `runtime`, the clean image we
+    # publish. Development explicitly opts into the `dev` stage, which adds tmux
+    # and Claude Code. See the header comment in docker/Dockerfile.
+    target: dev
+    args:
+      USER_UID: "${USER_UID:-1000}"
+      USER_GID: "${USER_GID:-1000}"
+  image: qeft:dev
+  working_dir: /work
+  init: true
+  stdin_open: true
+  tty: true
+  environment:
+    PYTHONPATH: /work/src
+    CLAUDE_CONFIG_DIR: /work/.agent
+  volumes:
+    - ..:/work:rw
+    # `.git` read-only, over the read-write worktree. git executes what the
+    # repository's hooks and config (`core.fsmonitor`, `core.sshCommand`,
+    # `diff.external`) name, including when git is run on the host, and `.git`
+    # is not tracked, so changes to it do not show up in a diff. Reading history
+    # needs no write access.
+    - ../.git:/work/.git:ro
+  command: [ "sleep", "infinity" ]
+  restart: unless-stopped
+
+services:
+  # Primary service: campaigns, stack probes, anything needing the GPUs.
+  core:
+    <<: *common
+    container_name: qeft
+    # No published port: nothing in this service serves one, and a process
+    # started inside the container is not reachable from outside the host.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
+
+  # CPU-only service for tests and fixtures. Kept separate so the test suite can
+  # be run on a machine with no GPU at all. It is also the service to point the
+  # devcontainer at if the NVIDIA runtime is unavailable.
+  cpu:
+    <<: *common
+    container_name: qeft-cpu
+    environment:
+      PYTHONPATH: /work/src
+      CLAUDE_CONFIG_DIR: /work/.agent
+      CUDA_VISIBLE_DEVICES: ""

@@ -1,0 +1,42 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Ilan Yaniv Zeisler, Sebastian Clancy, and the authors of
+"Analysis of Quantized and Efficiently Adapted Protein Language Models"
+
+Scope
+-----
+This licence covers the *data record* of this study: the tabular results, figures,
+logs, run manifests and derived indices that we produced and that are deposited
+alongside this repository (the Zenodo data record; see `CITATION.cff`), together
+with the artefact inventory deposited with it.
+
+It does NOT cover:
+
+  * The source code in this repository. That is MIT-licensed; see `LICENSE`.
+  * Anything derived from third-party model weights, third-party datasets or
+    third-party tools. Those remain under their upstream terms, which differ
+    between sources and several of which are not permissive (some weights are
+    non-commercial, some declare no licence at all). Read
+    `THIRD_PARTY_NOTICES.md` before any use beyond reproducing this study.
+
+Where a single file mixes our measurements with third-party content, the upstream
+terms govern that content and are not weakened by this licence.
+
+Licence
+-------
+The covered material is licensed under the Creative Commons Attribution 4.0
+International Licence. You are free to share and adapt it for any purpose,
+including commercially, provided you give appropriate credit, link to the licence,
+and indicate if changes were made.
+
+Full legal code:  https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:          https://creativecommons.org/licenses/by/4.0/
+SPDX identifier:  CC-BY-4.0
+
+Attribution
+-----------
+Cite the paper and the data record together. `CITATION.cff` carries the full author
+list and, once minted, the DOIs for both records.
+
+THE MATERIAL IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. It records what our
+runs measured on our hardware; it is not a warranty of fitness for any purpose.

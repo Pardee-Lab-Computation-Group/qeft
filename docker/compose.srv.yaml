@@ -1,0 +1,62 @@
+# Optional overlay: mount the shared external-tool tree, read-only.
+#
+# `src/generate_eval.py` is the ONLY entry point that needs these tools (local
+# ColabFold + MMseqs2 databases, foldseek + its PDB database, S4Pred, AIUPred).
+# They are large, licensed separately and are not redistributed with this
+# repository, so they live outside it on the workstation that has them.
+#
+# Everything else in this repository -- fine-tuning, representation analysis, KL
+# divergence, the compute benchmarks, and the MSA-free Boltz-2 folding used for the
+# MSA-ablation analysis -- needs nothing from here and runs on a bare machine.
+#
+# Usage: point EXTERNAL_TOOLS_ROOT at the directory holding the tools, then
+#     EXTERNAL_TOOLS_ROOT=/path/to/extra-packages \
+#       docker compose -f docker/compose.yaml -f docker/compose.srv.yaml up -d core
+#
+# The variable has no default on purpose. There is no path that is right on a
+# second machine, and a wrong default fails deep inside a subprocess instead of
+# at the mount.
+#
+# Elsewhere, use docker/compose.yaml alone. The paths inside the container are
+# resolved through the environment variables documented in
+# `src/_constants/paths.py`, which carry no defaults: without this overlay the
+# five constants are unset and `require_external_tool` fails with a message
+# naming the variable.
+#
+# Scope of the mount
+# ------------------
+# The mount names the tool directory itself, not its parent, so nothing else on
+# the host is exposed. It is read-only because other machines and users depend on
+# the same tree and a container must not modify tools they run.
+#
+# Read-only is not a sandbox: this repository runs code out of the mounted tree --
+# the `colabfold_search` binary, S4Pred's `run_model.py`, and the `aiupred` package,
+# which is added to `sys.path` and imported. `:ro` protects the shared tree from the
+# container, not the container from the tree.
+
+x-srv-tools: &srv-tools
+  # Narrowed to the tool tree; see "Scope of the mount" above.
+  - type: bind
+    source: ${EXTERNAL_TOOLS_ROOT}
+    target: ${EXTERNAL_TOOLS_ROOT}
+    read_only: true
+
+x-srv-env: &srv-env
+  FOLDSEEK_DB_PATH: ${EXTERNAL_TOOLS_ROOT}/foldseek/db
+  FOLDSEEK_BIN_PATH: ${EXTERNAL_TOOLS_ROOT}/foldseek/bin/foldseek
+  COLABFOLD_BIN_PATH: ${EXTERNAL_TOOLS_ROOT}/localcolabfold/colabfold-conda
+  COLABFOLD_DB_PATH: ${EXTERNAL_TOOLS_ROOT}/mmseqs2_18/db_gpu
+  S4PRED_PATH: ${EXTERNAL_TOOLS_ROOT}/s4pred
+  # AIUPred is imported as a module rather than invoked as a binary.
+  AIUPRED_PATH: ${EXTERNAL_TOOLS_ROOT}/aiupred
+
+services:
+  core:
+    volumes: *srv-tools
+    environment: *srv-env
+
+  cpu:
+    volumes: *srv-tools
+    environment:
+      <<: *srv-env
+      CUDA_VISIBLE_DEVICES: ""

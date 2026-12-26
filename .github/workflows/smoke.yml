@@ -1,0 +1,60 @@
+# CPU smoke tests for the QEFT repository.
+#
+# What this runs, and what it deliberately does not
+# -------------------------------------------------
+# `tests/` checks registry consistency, path resolution, the external-tool error
+# contract, the two shared statistical helpers, and this repository's docstring
+# convention. It does NOT exercise the science: no model is loaded, no dataset is
+# downloaded, no figure is rendered.
+#
+# The constraint that shapes it is that a free runner has no GPU and none of the
+# external tools (Foldseek, ColabFold, s4pred, AIUPred, Boltz). So the suite imports
+# nothing from torch, transformers, peft or bitsandbytes, and installs only the four
+# light scientific packages the pure-Python helpers need.
+#
+# `pylint.yml` runs the static error check alongside this.
+
+name: Smoke
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependencies
+        # Not `env.yaml` and not `requirements.lock.txt`: both pull the CUDA stack.
+        # These four are everything `tests/` imports, transitively.
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest numpy pandas scipy matplotlib
+
+      - name: Run the smoke suite
+        # `pythonpath = ["src"]` in pyproject.toml puts the source tree on the path.
+        run: pytest -q
+
+      - name: Assert the suite stays CPU-only
+        # A test that pulls in the CUDA stack passes locally, where that stack is
+        # installed, and fails here for reasons that look unrelated. This re-runs
+        # everything with the heavy packages blocked at import, so the failure
+        # names the module.
+        run: python tests/run_cpu_only_check.py

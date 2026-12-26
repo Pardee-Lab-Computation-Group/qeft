@@ -1,0 +1,43 @@
+# Static checks for the QEFT repository.
+#
+# Installs pylint and runs `pylint --errors-only --disable=C,R` over the tracked
+# Python files. The check is error-only because a CPU runner has no CUDA stack, so
+# the heavy imports cannot be resolved; suppressions live in `[tool.pylint]` in
+# pyproject.toml.
+#
+# The functional smoke suite (`tests/`) runs in `smoke.yml`, which needs no GPU.
+
+name: Pylint
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install linter
+        run: |
+          python -m pip install --upgrade pip
+          pip install pylint
+
+      - name: Analyse the code with pylint
+        # Suppressions live in [tool.pylint] in pyproject.toml, each with a stated
+        # reason, rather than being buried in this command line.
+        run: |
+          pylint --errors-only --disable=C,R $(git ls-files '*.py')

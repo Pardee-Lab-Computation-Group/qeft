@@ -1,0 +1,43 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Unit test / coverage reports
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments
+.env
+.venv
+env/
+venv/
+
+# Editors
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints
+
+# Type checkers / linters
+.mypy_cache/
+.ruff_cache/
+
+# --- Project-specific -------------------------------------------------------
+# Result trees and downloaded inputs. `resources/` holds model weights, the
+# datasets each loader fetches on first use, and every output collection; none
+# of it is version-controlled. The published results are a separate Zenodo
+# record -- see "Get the data" in README.md.
+resources/
+
+# Local machine configuration: paths to the external tools, copied from
+# `src/_constants/custom_paths.template.py` and edited per machine.
+src/_constants/custom_paths.py

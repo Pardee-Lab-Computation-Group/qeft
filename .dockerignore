@@ -1,0 +1,17 @@
+# Everything large or machine-local. The image installs the package and the
+# pinned environment; results and weights are mounted or downloaded, never baked in.
+resources/
+.git/
+.github/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.venv/
+venv/
+docker/.env
+src/_constants/custom_paths.py

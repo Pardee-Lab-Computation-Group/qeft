@@ -1,0 +1,140 @@
+# Packaging and tooling configuration for `qeft`, the code accompanying "Analysis of
+# Quantized and Efficiently Adapted Protein Language Models".
+#
+# Sections:
+#   [build-system]  setuptools backend; see the note on the minimum version below.
+#   [project]       name, version, byline and the pinned runtime stack. `env.yaml` is
+#                   the primary environment specification; this table mirrors it so a
+#                   `pip install -e . --no-deps` inside that environment registers the
+#                   package without re-resolving.
+#   [project.urls]  release links.
+#   [tool.*]        setuptools package discovery, pytest and pylint settings.
+#
+# The release version appears in four places -- `version` below, `CITATION.cff`,
+# `.zenodo.json` and `CHANGELOG.md`. They must agree; change all four together.
+
+[build-system]
+# setuptools >= 77 is required for the PEP 639 SPDX `license` string below.
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qeft"
+version = "1.0.0"
+description = "Quantization and efficient fine-tuning of protein language models."
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+
+# Manuscript byline, in submission order. Zeisler and Clancy contributed equally;
+# Pardee is the corresponding author. `CITATION.cff` is the authoritative record
+# (affiliations, ORCIDs, preferred citation) -- this table exists so that the built
+# distribution carries the same names.
+authors = [
+    { name = "Ilan Yaniv Zeisler" },
+    { name = "Sebastian Clancy" },
+    { name = "Pouriya Bayat" },
+    { name = "Saaim Raad" },
+    { name = "Ivan Kraskov" },
+    { name = "Matthew Xie" },
+    { name = "Vivian White" },
+    { name = "Spencer Perkins" },
+    { name = "Serena Singh" },
+    { name = "Sepehr Bayat" },
+    { name = "Keith Pardee", email = "keith.pardee@utoronto.ca" },
+]
+
+# Versions are pinned to the stack reported in the manuscript (Methods 2.7) and
+# must stay in step with `env.yaml`, which is the primary specification. The
+# exhaustive, transitively-resolved set is in `requirements.lock.txt`.
+#
+# "In step" means the resolved versions agree, not that the strings are identical.
+# One divergence is deliberate: `env.yaml` pins `torch==2.11.0+cu128` because it
+# also supplies `--extra-index-url .../whl/cu128`, while a `[project]` table cannot
+# carry an index URL. The bare `torch==2.11.0` below matches the `+cu128` build
+# under PEP 440 (a release specifier without a local version matches any local
+# version of that release), so the two agree inside the conda environment and the
+# wheel-index choice stays env.yaml's job. Every other pin here is byte-identical
+# to env.yaml; if you change one, change both.
+#
+# The recommended install is the conda environment:
+#     micromamba create -y -p /opt/conda/envs/qeft -f env.yaml
+# This table exists so that `pip install -e .` inside that environment registers
+# the package without re-resolving anything (`--no-deps` in the Dockerfile).
+dependencies = [
+    "numpy==1.26.4",
+    "pyarrow==23.0.1",
+    "scipy==1.13.1",
+    "scikit-learn==1.6.1",
+    "pandas==3.0.6",
+    "torch==2.11.0",
+    "transformers==4.48.1",
+    "tokenizers==0.21.4",
+    "peft==0.18.1",
+    "bitsandbytes==0.49.2",
+    "accelerate==1.13.0",
+    "safetensors==0.7.0",
+    "huggingface_hub==0.36.2",
+    "datasets==4.8.4",
+    "evaluate==0.4.6",
+    "deepspeed==0.18.9",
+    "esm==3.2.3",
+    # The `cuda` extra pulls the cuequivariance kernels the structure-prediction
+    # runs use. env.yaml pins `boltz[cuda]==2.2.1` likewise.
+    "boltz[cuda]==2.2.1",
+    "lmdb==2.2.0",
+    "wget==3.2",
+    "wandb==0.18.7",
+    "nvidia-ml-py==13.595.45",
+    "einops==0.8.0",
+    "matplotlib==3.10.8",
+    "seaborn==0.13.2",
+    "tabulate==0.10.0",
+    # 0.2.0, NOT 0.2.3: 0.2.3 ships a `sentencepiece_model_pb2.py` that the pinned
+    # protobuf 5.29.6 refuses to load, which breaks the Ankh3 tokenizer before any
+    # weight is touched. See the note on this pin in `env.yaml`.
+    "sentencepiece==0.2.0",
+]
+
+[project.optional-dependencies]
+# The test-runner extra, for the smoke suite. Install it with `--no-deps` inside
+# the pinned environment.
+dev = [
+    "pytest>=8",
+]
+
+[project.urls]
+Homepage = "https://github.com/Pardee-Lab-Computation-Group/qeft"
+Repository = "https://github.com/Pardee-Lab-Computation-Group/qeft"
+Changelog = "https://github.com/Pardee-Lab-Computation-Group/qeft/blob/main/CHANGELOG.md"
+"Code record" = "https://doi.org/10.5281/zenodo.25642939"
+"Data record" = "https://doi.org/10.5281/zenodo.25641616"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.pylint.main]
+# `src/` is a namespace-package tree placed on PYTHONPATH rather than an installed
+# package, so intra-package relative imports (e.g. `_finetune/finetune.py`) are
+# valid at runtime but unresolvable to pylint's static import graph.
+init-hook = "import sys; sys.path.insert(0, 'src')"
+
+[tool.pylint."messages control"]
+# Only these four are disabled, each for a stated reason:
+#   import-error / no-name-in-module -- CI runners do not install the CUDA stack
+#       (torch, transformers, bitsandbytes), so every heavy import is unresolvable.
+#   no-member -- matplotlib builds `matplotlib.cm.<name>` colormaps dynamically, so
+#       `plt.cm.tab10` and `plt.cm.viridis` are invisible to static analysis; both
+#       resolve at runtime under the pinned matplotlib 3.10.8.
+#   relative-beyond-top-level -- see init-hook note above.
+disable = [
+    "import-error",
+    "no-name-in-module",
+    "no-member",
+    "relative-beyond-top-level",
+]

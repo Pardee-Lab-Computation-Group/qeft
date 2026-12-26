@@ -1,0 +1,107 @@
+cff-version: 1.2.0
+title: >-
+  Analysis of Quantized and Efficiently Adapted Protein Language Models
+message: >-
+  If you use this software or the accompanying data, please cite both the
+  software (this file) and the paper under `preferred-citation`.
+type: software
+license: MIT
+version: 1.0.0
+date-released: "2026-12-25"
+repository-code: "https://github.com/Pardee-Lab-Computation-Group/qeft"
+abstract: >-
+  Code, analysis and figure generation for a benchmark study of 4-bit
+  quantization with low-rank adaptation (QLoRA) across protein language models,
+  covering fine-tuning performance on six downstream tasks, representation
+  similarity, unconditional generation, and a training-compute benchmark that
+  separates the contributions of quantization and low-rank adaptation.
+keywords:
+  - protein language models
+  - quantization
+  - QLoRA
+  - low-rank adaptation
+  - parameter-efficient fine-tuning
+  - benchmark
+# Manuscript byline, in submission order. Zeisler and Clancy contributed equally.
+# `orcid` is per-author and optional, so entries without one are complete.
+authors:
+  - given-names: "Ilan Yaniv"
+    family-names: "Zeisler"
+    orcid: "https://orcid.org/0009-0004-6812-6678"
+    affiliation: "Leslie Dan Faculty of Pharmacy, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Sebastian"
+    family-names: "Clancy"
+    orcid: "https://orcid.org/0009-0006-5892-0784"
+    affiliation: "Leslie Dan Faculty of Pharmacy, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Pouriya"
+    family-names: "Bayat"
+    affiliation: "Leslie Dan Faculty of Pharmacy, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Saaim"
+    family-names: "Raad"
+    affiliation: "Department of Electrical and Computer Engineering, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Ivan"
+    family-names: "Kraskov"
+    affiliation: "Department of Computer Science, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Matthew"
+    family-names: "Xie"
+    affiliation: "Department of Computer Science, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Vivian"
+    family-names: "White"
+    affiliation: "Leslie Dan Faculty of Pharmacy, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Spencer"
+    family-names: "Perkins"
+    affiliation: "Department of Mechanical and Industrial Engineering, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Serena"
+    family-names: "Singh"
+    affiliation: "Leslie Dan Faculty of Pharmacy, University of Toronto, Toronto, ON, Canada"
+  - given-names: "Sepehr"
+    family-names: "Bayat"
+    affiliation: "Department of Computing and Software, McMaster University, Hamilton, ON, Canada"
+  - given-names: "Keith"
+    family-names: "Pardee"
+    affiliation: "Leslie Dan Faculty of Pharmacy, University of Toronto, Toronto, ON, Canada"
+    email: "keith.pardee@utoronto.ca"
+doi: "10.5281/zenodo.25642939"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25642939"
+    description: "Zenodo DOI for this version of the code record (v1.0.0)."
+  - type: doi
+    value: "10.5281/zenodo.25642938"
+    description: "Zenodo concept DOI for the code record (resolves to the latest version)."
+  - type: doi
+    value: "10.5281/zenodo.25641616"
+    description: "Zenodo DOI for the accompanying data record (CC BY 4.0, see LICENSE-data)."
+preferred-citation:
+  type: article
+  title: >-
+    Analysis of Quantized and Efficiently Adapted Protein Language Models
+  authors:
+    - given-names: "Ilan Yaniv"
+      family-names: "Zeisler"
+      orcid: "https://orcid.org/0009-0004-6812-6678"
+    - given-names: "Sebastian"
+      family-names: "Clancy"
+      orcid: "https://orcid.org/0009-0006-5892-0784"
+    - given-names: "Pouriya"
+      family-names: "Bayat"
+    - given-names: "Saaim"
+      family-names: "Raad"
+    - given-names: "Ivan"
+      family-names: "Kraskov"
+    - given-names: "Matthew"
+      family-names: "Xie"
+    - given-names: "Vivian"
+      family-names: "White"
+    - given-names: "Spencer"
+      family-names: "Perkins"
+    - given-names: "Serena"
+      family-names: "Singh"
+    - given-names: "Sepehr"
+      family-names: "Bayat"
+    - given-names: "Keith"
+      family-names: "Pardee"
+      email: "keith.pardee@utoronto.ca"
+  # Volume, pages and the article DOI are absent until acceptance.
+  journal: "Scientific Reports"
+  year: 2026
